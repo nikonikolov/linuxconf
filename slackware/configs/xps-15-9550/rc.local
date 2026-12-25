@@ -10,12 +10,6 @@
 # Create missing nvidia device nodes after reboot
 #/usr/bin/nvidia-modprobe -c 0 -u
 
-# Make bumblebeed start with the system
-[ -x /etc/rc.d/rc.bumblebeed ] && /etc/rc.d/rc.bumblebeed start
-
-# Stop the nvidia card
-[ -x /home/niko/bin/nvidia_control.sh ] && /home/niko/bin/nvidia_control.sh stop
-
 # Start docker daemon
 [ -x /etc/rc.d/rc.docker ] && /etc/rc.d/rc.docker start
 

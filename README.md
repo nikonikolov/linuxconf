@@ -31,19 +31,10 @@ These are steps that either couldn't be automated or the process is very brittle
 2. Make initrd
 3. Install `virtualbox`
 3. Install *The Great Suspender* extension from your sources. Check the `README.md` in its source folder for instructions
-4. Install `bumblebee` and `nvidia` drivers
-  - First clone your repo
+4. Install the `nvidia` drivers: build the packages with the script below and install them with the paths it prints
     
     ```
-    cd slackware/packages/bumblebee/
-    git clone git@github.com:nikonikolov/Bumblebee-SlackBuilds.git
-    ```
-  
-  - Follow your installation instructions
-  - When ready, write all nvidia configurations with
-    
-    ```
-    ./slackware/configure_nvidia.sh
+    DRIVER_VERSION=<version> ./slackware/update_nvidia_version.sh
     ```
 
 ### Install additional pacakges

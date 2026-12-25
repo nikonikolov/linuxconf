@@ -129,9 +129,6 @@ safecp /etc/slackpkg/greylist $SYSTEM_BACKUP_DIR/slackpkg-greylist
 # xinput no longer valid in Wayland. We query libinput directly, although it has less options
 sudo libinput list-devices > $SYSTEM_BACKUP_DIR/libinput-devices.txt
 
-# bumblebee
-# safecp /etc/bumblebee/bumblebee.conf $SYSTEM_BACKUP_DIR
-
 # elilo
 safecp /boot/efi/EFI/Slackware/elilo/elilo.conf $SYSTEM_BACKUP_DIR
 

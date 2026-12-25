@@ -6,9 +6,6 @@
 # Delete the contents of /tmp on shutdown
 /usr/bin/find /tmp -mindepth 1 -maxdepth 1 -exec /bin/rm -rf {} +;
 
-# Make bumblebeed stop with the system
-[ -x /etc/rc.d/rc.bumblebeed ] && /etc/rc.d/rc.bumblebeed stop
-
 # Stop docker daemon
 [ -x /etc/rc.d/rc.docker ] && /etc/rc.d/rc.docker stop
 

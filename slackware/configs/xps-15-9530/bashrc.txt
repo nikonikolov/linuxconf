@@ -96,7 +96,6 @@ alias download="wget -r --no-parent --reject='index.html*' --reject='*.meta4' --
 # alias package='ls /var/log/packages | grep -i'
 alias package='ls /var/lib/pkgtools/packages | grep -i'
 alias networkmanager='sudo /etc/rc.d/rc.networkmanager'
-alias bumblebee='sudo /etc/rc.d/rc.bumblebeed'
 alias library='ldconfig -p | grep -i'
 alias tmux='tmux -2'
 alias diskprops='df -h'
@@ -130,12 +129,6 @@ PATH=$PATH:/home/$MYUSER/.local/bin
 
 # Add ccache at the beginning of PATH so it comes before any compiler
 PATH=/usr/bin/ccache:$PATH
-
-# NVIDIA
-# 64-bit
-PATH=$PATH:/usr/lib64/nvidia-bumblebee
-# 32-bit
-# PATH=$PATH:/usr/lib/nvidia-bumblebee
 
 # CUDA
 export CUDA_HOME=/usr/share/cuda
