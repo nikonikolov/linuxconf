@@ -107,6 +107,17 @@ cp $SLACK_HARDWARE_BACKUP_DIR/nvidia_control.sh ~/bin/nvidia_control.sh
 chmod +x ~/bin/nvidia_control.sh
 
 
+# ------------------------ startw ------------------------
+message "Adding startw command"
+# Start a KDE Plasma Wayland session from the console with `startw`. ~/bin is added to PATH in bashrc
+ln -sfn /usr/bin/startkwayland ~/bin/startw
+
+
+# ------------------------ KDE ------------------------
+# Night Light and keyboard shortcuts
+$DIRPATH/configure_kde.sh
+
+
 # ======================== !! NOTE !! ========================
 # It is a bad idea to copy your backups of slackpkg blacklist since you might overwrite system files.
 # Copying rc.local, rc.local_shutdown, etc. is OK since these are user-specific files

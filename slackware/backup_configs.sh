@@ -75,6 +75,13 @@ if [ "$IS_MAIN" = "true" ]; then
   safecp $HOME/SlackWare/mirrors/mirror-slackware-current.exclude $SYSTEM_BACKUP_DIR
   safecp $HOME/SlackWare/mirrors/mirror-slackware-current.sh $SYSTEM_BACKUP_DIR
 
+  # .desktop files with custom launch commands
+  mkdir -p $SYSTEM_BACKUP_DIR/applications
+  for FILE in chromium.desktop spotify-client.desktop vlc.desktop
+  do
+    safecp $HOME/.local/share/applications/$FILE $SYSTEM_BACKUP_DIR/applications/$FILE
+  done
+
 else
   ln -sf "$SYMLINK_PATH/redshift.conf" "$SYSTEM_BACKUP_DIR/redshift.conf"
   ln -sf "$SYMLINK_PATH/bashrc.txt" "$SYSTEM_BACKUP_DIR/bashrc.txt"
@@ -87,6 +94,9 @@ else
   ln -sf "$SYMLINK_PATH/mirror-slackware-current.exclude" "$SYSTEM_BACKUP_DIR/mirror-slackware-current.exclude"
   ln -sf "$SYMLINK_PATH/mirror-slackware-current.sh" "$SYSTEM_BACKUP_DIR/mirror-slackware-current.sh"
 
+  # .desktop files with custom launch commands
+  ln -sfn "$SYMLINK_PATH/applications" "$SYSTEM_BACKUP_DIR/applications"
+
   # konsole configuration
   mkdir -p $SYSTEM_BACKUP_DIR/konsole
   for FILE in $MAIN_BACKUP_DIR/konsole*
@@ -96,9 +106,8 @@ else
 
 fi
 
-# KDE shortcuts
+# KDE shortcuts - not restored, but backed up for reference. Shortcuts are set in configure_kde.sh
 safecp $HOME/.config/kglobalshortcutsrc $SYSTEM_BACKUP_DIR
-safecp $HOME/.config/khotkeysrc $SYSTEM_BACKUP_DIR
 
 # default applications
 safecp $HOME/.config/mimeapps.list $SYSTEM_BACKUP_DIR

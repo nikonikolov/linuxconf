@@ -12,6 +12,7 @@
   * [TODO](#dev-3)
 
 ## Slackware
+- See [slackware/README.md](slackware/README.md) for how the scripts and configs work together
 - Assumes that the directory is locally copied
 - You need to clone packages with `git lfs`
 

@@ -95,6 +95,17 @@ installsbo(){
   fi
 }
 
+# Install the customized .desktop file of a program (e.g. with custom launch command and flags) for the current user.
+# Files in ~/.local/share/applications take precedence over /usr/share/applications and survive package upgrades
+installdesktopfile(){
+  local DESKTOP_FILE="$1"    # $1: name of the .desktop file, e.g. vlc.desktop
+  local USER_DIR="$HOME/.local/share/applications"
+
+  mkdir -p "$USER_DIR"
+  safecp "$SLACK_HARDWARE_BACKUP_DIR/applications/$DESKTOP_FILE" "$USER_DIR/$DESKTOP_FILE"
+  update-desktop-database "$USER_DIR"
+}
+
 
 # ===================== PROMPT FOR SUDO PASSWORD =====================
 # Prompt for the sudo password once
@@ -183,6 +194,7 @@ fi
 sudo slackpkg install chromium
 # Set up keys to enable chromium syncing with the cloud
 sudo cp $SLACK_HARDWARE_BACKUP_DIR/01-apikeys.conf /etc/chromium/01-apikeys.conf
+installdesktopfile "chromium.desktop"  # Run natively on Wayland, with video acceleration on the Intel GPU
 
 
 # ------------------------ bash-completion ------------------------
@@ -222,12 +234,7 @@ installsbo "telegram"
 
 # ------------------------ spotify ------------------------
 installsbo "spotify"
-# Spotify is now properly maintained on SlackBuilds.org and the hacks below are
-# probably not needed anymore. Unsure about ffmpeg3-compat
-# installfromsource "spotify"
-# # The deb package is linked to libcurl-gnutls.so.4, which is incorrect naming in Ubuntu
-# ln -s /usr/lib64/libcurl.so /usr/lib64/libcurl-gnutls.so.4
-# slackpkg install ffmpeg3-compat  # This is probably not needed anymore
+installdesktopfile "spotify-client.desktop"  # Run without GPU acceleration
 
 
 # ------------------------ plex ------------------------
@@ -294,6 +301,7 @@ sed -i '/key-jump-extrashort=/c\key-jump-extrashort=Left' $HOME/.config/vlc/vlcr
 sed -i '/key-jump+extrashort=/c\key-jump+extrashort=Right' $HOME/.config/vlc/vlcrc
 sed -i '/key-jump-short=/c\key-jump-short=Shift+Left' $HOME/.config/vlc/vlcrc
 sed -i '/key-jump+short=/c\key-jump+short=Shift+Right' $HOME/.config/vlc/vlcrc
+installdesktopfile "vlc.desktop"  # Run with video acceleration on the Intel GPU
 
 
 # ------------------------ VNC ------------------------
