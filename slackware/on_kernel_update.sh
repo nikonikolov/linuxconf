@@ -40,6 +40,10 @@ fi
 # Update grub config
 echo "Updating grub configuration"
 sudo grub-mkconfig -o /boot/grub/grub.cfg
+# Make sure PCIe power saving wasn't lost, e.g. after a grub upgrade
+if [ "$(cat /sys/class/dmi/id/product_name)" == "XPS 15 9530" ] && ! sudo grep -q "pcie_aspm=force" /boot/grub/grub.cfg; then
+  wait_to_continue "WARNING: PCIe power saving is missing from grub.cfg. Check /etc/default/grub.d/pcie-aspm.cfg (see configure.sh)"
+fi
 wait_to_continue "Updated grub configuration"
 
 

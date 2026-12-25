@@ -1,11 +1,11 @@
-# If you change this file, run grub-mkconfig -o /boot/grub/grub.cfg
-# afterwards to update /boot/grub/grub.cfg.
+# If you change this file, run grub-update afterwards to update
+# /boot/grub/grub.cfg.
 
 GRUB_DEFAULT=0
 #GRUB_HIDDEN_TIMEOUT=0
 GRUB_HIDDEN_TIMEOUT_QUIET=false
 GRUB_TIMEOUT=10
-GRUB_CMDLINE_LINUX_DEFAULT="pcie_aspm=force pcie_aspm.policy=powersupersave"
+GRUB_CMDLINE_LINUX_DEFAULT=""
 GRUB_CMDLINE_LINUX=""
 
 # Set GRUB_DISTRIBUTOR label.
@@ -17,21 +17,33 @@ else # unknown version
   GRUB_DISTRIBUTOR=Slackware
 fi
 
-# Uncomment to disable graphical terminal (grub-pc only):
-#GRUB_TERMINAL=console
+# Comment this for any of the following GFXMODE and font seetings to take
+# effect. Otherwise you'll get a simple text console mode.
+# This doesn't always look the greatest, but it is reliable.
+GRUB_TERMINAL=console
 
 # The resolution used on graphical terminal.
-# Note that you can use only modes which your graphic card supports via VBE.
-# You can see them in real GRUB with the command `vbeinfo'.
-# We will enable this by default to prevent very small text on HiDPI displays.
-# Please note that GRUB draws the display with NO video acceleration, so
-# depending on the video hardware a resolution greater than 1024x768 may
-# result in a very slow menu.
-#GRUB_GFXMODE=1024x768,800x600,640x480,auto
-GRUB_GFXMODE=1920x1080,auto
+# Using 0x0 sets the display's native resolution, which usually looks great.
+# Unfortunately, some of the fastest video cards are *very* slow running in
+# an unaccelerated mode from UEFI. This also extends to the input, which
+# could cause skipping trying to select menu items.
+GRUB_GFXMODE=0x0
+# Here we try to set a decent resolution while making sure that it's no larger
+# than full HD. If the 0x0 setting above produces a very slow menu, you might
+# want to try this setting instead.
+# This will try two high-resolution modes first before falling back to common
+# VESA resolutions, with "auto" (which will try to pick a working resolution)
+# as a fallback.
+# Note that there is no guarantee that your hardware will support any of these
+# modes. You might get a black screen. But in that case you should still be
+# able to hit enter to boot the first menu choice blind, and then try a
+# different GRUB_GFXMODE setting.
+# You can also use the command `videoinfo' on the GRUB console to see exactly
+# what video modes your hardware supports and set it to one of those.
+#GRUB_GFXMODE=1920x1080,1280x720,1024x768,800x600,640x480,auto
 
 # Font used on the graphical terminal:
-GRUB_FONT=/boot/grub/fonts/hack.pf2
+GRUB_FONT=/boot/grub/fonts/spleen.pf2
 
 # Have the Linux kernel keep the GRUB_GFXMODE resolution.
 # This is safer for penguins.
@@ -42,6 +54,10 @@ GRUB_GFXPAYLOAD_LINUX=keep
 
 # Uncomment to disable generation of recovery mode menu entries:
 GRUB_DISABLE_RECOVERY=true
+
+# Uncomment to disable GRUB's "BootNext" menu entries. You might need these if
+# you are going to reboot into Windows using Bitlocker, though.
+GRUB_DISABLE_BOOTNEXT=true
 
 # Search for other operating systems with os-prober.
 # If you don't want this, you can do any of these things to disable it:

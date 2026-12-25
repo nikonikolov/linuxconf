@@ -1,2 +1,5 @@
 source ~/.bashrc
 export PATH
+
+# GUI session: EGL uses Mesa only; never open /dev/nvidia* (CUDA unaffected)
+export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json

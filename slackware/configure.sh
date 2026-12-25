@@ -97,7 +97,9 @@ cp $SLACK_HARDWARE_BACKUP_DIR/autostart/* $HOME/.config/autostart/
 
 # ------------------------ swappiness ------------------------
 message "Setting swappiness"
-sudo sysctl -w vm.swappiness=10
+# Applied on every boot by /etc/rc.d/rc.S
+echo "vm.swappiness=10" | sudo tee /etc/sysctl.d/99-swappiness.conf > /dev/null
+sudo sysctl -p /etc/sysctl.d/99-swappiness.conf
 
 
 # ------------------------ nvidia ------------------------
@@ -114,7 +116,7 @@ ln -sfn /usr/bin/startkwayland ~/bin/startw
 
 
 # ------------------------ KDE ------------------------
-# Night Light and keyboard shortcuts
+# Night Light, desktops, keyboard layout, touchpad, power management, lock screen and keyboard shortcuts
 $DIRPATH/configure_kde.sh
 
 
@@ -171,13 +173,6 @@ mkdir -p $HOME/SlackWare/mirrors
 cp $SLACK_HARDWARE_BACKUP_DIR/mirror-slackware-current.conf $HOME/SlackWare/mirrors/
 cp $SLACK_HARDWARE_BACKUP_DIR/mirror-slackware-current.exclude $HOME/SlackWare/mirrors/
 cp $SLACK_HARDWARE_BACKUP_DIR/mirror-slackware-current.sh $HOME/SlackWare/mirrors/
-
-
-# ------------------------ libinput ------------------------
-message "Configuring libinput"
-
-sudo cp $SLACK_HARDWARE_BACKUP_DIR/libinput/*-touchpad.conf /etc/X11/xorg.conf.d/
-sudo cp $SLACK_HARDWARE_BACKUP_DIR/libinput/*-libinput.conf /etc/X11/xorg.conf.d/
 
 
 # ------------------------ rc.local ------------------------
@@ -241,22 +236,31 @@ fi
 # cat /sys/devices/system/cpu/intel_pstate/status  # Expected: active
 # cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver  # Expected: intel_pstate
 
-# ------------------------ PCIe POWER SAVING ------------------------
+# ------------------------ PCIe AND NVIDIA POWER SAVING ------------------------
 
-message "Configuring PCIe power saving kernel boot parameters in grub"
-
-# Add pcie_aspm=force pcie_aspm.policy=powersupersave to GRUB_CMDLINE_LINUX_DEFAULT in /etc/default/grub
-# Allows kernel to put PCIe devices in power-saving mode while they aren't active
-sudo sed -i 's/\(GRUB_CMDLINE_LINUX_DEFAULT="[^"]*\)"/\1pcie_aspm=force pcie_aspm.policy=powersupersave"/' /etc/default/grub
-
-EXPECTED='GRUB_CMDLINE_LINUX_DEFAULT="pcie_aspm=force pcie_aspm.policy=powersupersave"'
-ACTUAL=$(grep GRUB_CMDLINE_LINUX_DEFAULT /etc/default/grub)
-if [ "$EXPECTED" != "$ACTUAL" ]; then
-  message "$(make_red "PCIe power saving kernel boot parameters misconfigured. Fix manually")"
-else
-  # Update the grub config
+# Specific to this hardware: forcing PCIe power saving can cause lockups on machines which don't support it properly, and
+# the nvidia settings require a GPU with runtime D3 support
+if [ "$HARDWARE_ID" == "xps-15-9530" ]; then
+  message "Configuring PCIe power saving kernel boot parameters in grub"
+  # Don't add these to /etc/default/grub - they would be lost when the file is replaced on a grub upgrade
+  sudo mkdir -p /etc/default/grub.d
+  sudo cp $SLACK_HARDWARE_BACKUP_DIR/grub-pcie-aspm.cfg /etc/default/grub.d/pcie-aspm.cfg
   sudo grub-mkconfig -o /boot/grub/grub.cfg
-  message "PCIe power saving kernel boot parameters configured. SUCCESS"
+  if sudo grep -q "pcie_aspm=force pcie_aspm.policy=powersupersave" /boot/grub/grub.cfg; then
+    message "PCIe power saving kernel boot parameters configured. SUCCESS"
+  else
+    message "$(printf "$(make_red "PCIe power saving kernel boot parameters missing from /boot/grub/grub.cfg. Fix manually")")"
+  fi
+
+  message "Configuring nvidia power saving"
+  # Turn the GPU off when idle and allow it to sleep during suspend
+  sudo cp $SLACK_HARDWARE_BACKUP_DIR/nvidia-pm.conf /etc/modprobe.d/nvidia-pm.conf
+  # Don't load the driver on boot. It is loaded on demand, e.g. by CUDA
+  sudo cp $SLACK_HARDWARE_BACKUP_DIR/nvidia-blacklist.conf /etc/modprobe.d/nvidia-blacklist.conf
+  # Enable PCI runtime power management for the GPU
+  sudo cp $SLACK_HARDWARE_BACKUP_DIR/80-nvidia-pm.rules /etc/udev/rules.d/80-nvidia-pm.rules
+else
+  message "Skipping PCIe and nvidia power saving: not configured for $HARDWARE_ID"
 fi
 
 # ------------------------ PSR POWER SAVING ------------------------

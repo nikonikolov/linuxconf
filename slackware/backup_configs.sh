@@ -126,20 +126,6 @@ safecp /etc/slackpkg/blacklist $SYSTEM_BACKUP_DIR/slackpkg-blacklist
 safecp /etc/slackpkg/greylist $SYSTEM_BACKUP_DIR/slackpkg-greylist
 
 
-# Libinput configuration
-# mkdir -p $SYSTEM_BACKUP_DIR/libinput
-# safecp /etc/X11/xorg.conf.d/*libinput.conf $SYSTEM_BACKUP_DIR/libinput
-# safecp /etc/X11/xorg.conf.d/*touchpad.conf $SYSTEM_BACKUP_DIR/libinput
-
-# for FILE in /usr/share/X11/xorg.conf.d/*libinput.conf
-# do
-#   safecp $FILE $SYSTEM_BACKUP_DIR/libinput/$(basename $FILE).system
-# done
-
-# xinput list > $SYSTEM_BACKUP_DIR/libinput/xinput-list.txt
-# xinput list-props 12 > $SYSTEM_BACKUP_DIR/libinput/xinput-list-props-12.txt
-# xinput list-props 13 > $SYSTEM_BACKUP_DIR/libinput/xinput-list-props-13.txt
-
 # xinput no longer valid in Wayland. We query libinput directly, although it has less options
 sudo libinput list-devices > $SYSTEM_BACKUP_DIR/libinput-devices.txt
 
@@ -188,6 +174,12 @@ safecp /etc/geoclue/geoclue.conf $SYSTEM_BACKUP_DIR
 # Power-related kernel module configurations
 safecp /etc/modprobe.d/iwlwifi.conf $SYSTEM_BACKUP_DIR
 safecp /etc/modprobe.d/i915.conf $SYSTEM_BACKUP_DIR
+safecp /etc/default/grub.d/pcie-aspm.cfg $SYSTEM_BACKUP_DIR/grub-pcie-aspm.cfg
+
+# Nvidia power management
+safecp /etc/modprobe.d/nvidia-pm.conf $SYSTEM_BACKUP_DIR
+safecp /etc/modprobe.d/nvidia-blacklist.conf $SYSTEM_BACKUP_DIR
+safecp /etc/udev/rules.d/80-nvidia-pm.rules $SYSTEM_BACKUP_DIR
 
 # Current behavior for PSR
 sudo cat /sys/kernel/debug/dri/0/i915_edp_psr_status > $SYSTEM_BACKUP_DIR/i915_edp_psr_status

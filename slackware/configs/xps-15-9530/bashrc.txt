@@ -126,6 +126,7 @@ mem()
 # General executables
 PATH=$PATH:/home/$MYUSER/Workspace
 PATH=$PATH:/home/$MYUSER/bin
+PATH=$PATH:/home/$MYUSER/.local/bin
 
 # Add ccache at the beginning of PATH so it comes before any compiler
 PATH=/usr/bin/ccache:$PATH

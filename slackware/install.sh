@@ -296,11 +296,11 @@ installfromsource "dropbox-client"
 # ------------------------ vlc ------------------------
 sudo slackpkg install vlc
 # sudo slackpkg install npapi-vlc
-# Configure keyboard shortcuts
-sed -i '/key-jump-extrashort=/c\key-jump-extrashort=Left' $HOME/.config/vlc/vlcrc
-sed -i '/key-jump+extrashort=/c\key-jump+extrashort=Right' $HOME/.config/vlc/vlcrc
-sed -i '/key-jump-short=/c\key-jump-short=Shift+Left' $HOME/.config/vlc/vlcrc
-sed -i '/key-jump+short=/c\key-jump+short=Shift+Right' $HOME/.config/vlc/vlcrc
+# Create the config if it doesn't exist. Just starting VLC doesn't create it, so --reset-config is needed
+[ -f $HOME/.config/vlc/vlcrc ] || vlc -I dummy --reset-config vlc://quit
+# Configure keyboard shortcuts: Left/Right to jump 10 seconds
+sed -i 's/^#\?key-jump-short=.*/key-jump-short=Left/' $HOME/.config/vlc/vlcrc
+sed -i 's/^#\?key-jump+short=.*/key-jump+short=Right/' $HOME/.config/vlc/vlcrc
 installdesktopfile "vlc.desktop"  # Run with video acceleration on the Intel GPU
 
 

@@ -17,8 +17,9 @@ for f in /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do
     echo balance_power > "$f"
 done
 
+# NOTE: This is now obsolete and interferes with nvidia power management
 # Create missing nvidia device nodes after reboot
-[ -x /usr/bin/nvidia-modprobe ] && /usr/bin/nvidia-modprobe -c 0 -u
+# [ -x /usr/bin/nvidia-modprobe ] && /usr/bin/nvidia-modprobe -c 0 -u
 
 # Start docker
 [ -x /etc/rc.d/rc.docker ] && /etc/rc.d/rc.docker start

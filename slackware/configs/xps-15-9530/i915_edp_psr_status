@@ -1,3 +1,6 @@
-Sink support: PSR = yes [0x01], Panel Replay = no, Panel Replay Selective Update = no
-PSR mode: disabled
-PSR sink not reliable: no
+Sink support: PSR = yes [0x01], Panel Replay = no, Panel Replay Selective Update = no, Panel Replay DSC support = not supported
+PSR mode: PSR1 enabled
+Source PSR/PanelReplay ctl: enabled [0x81f00ee9]
+Source PSR/PanelReplay status: IDLE [0x04070001]
+Busy frontbuffer bits: 0x00000000
+Performance counter: 4975479

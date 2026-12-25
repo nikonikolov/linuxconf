@@ -22,6 +22,21 @@ CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 # ===================== HELPER FUNCTIONS =====================
 
+# Set a KDE config option
+setkdeconfig(){
+  local FILE="$1"    # $1: config file name in ~/.config, e.g. kwinrc
+  local GROUP_PATH="$2" # $2: config group. Separate nested groups with /, e.g. AC/Display
+  local KEY="$3"     # $3: name of the option
+  local VALUE="$4"   # $4: value of the option
+  local GROUP_LIST GROUP_ARGS=() GROUP
+
+  IFS="/" read -ra GROUP_LIST <<< "$GROUP_PATH"
+  for GROUP in "${GROUP_LIST[@]}"; do
+    GROUP_ARGS+=(--group "$GROUP")
+  done
+  kwriteconfig6 --notify --file "$FILE" "${GROUP_ARGS[@]}" --key "$KEY" "$VALUE"
+}
+
 # Set a shortcut for launching an application
 setlaunchshortcut(){
   local DESKTOP_FILE="$1"  # $1: name of the .desktop file, e.g. firefox.desktop
@@ -50,6 +65,62 @@ message "Configuring Night Light"
 kwriteconfig6 --notify --file kwinrc --group NightColor --key DayTemperature 4500
 kwriteconfig6 --notify --file kwinrc --group NightColor --key NightTemperature 3000
 kwriteconfig6 --notify --file kwinrc --group NightColor --key Active --type bool true
+
+
+# ------------------------ Virtual desktops ------------------------
+message "Configuring virtual desktops"
+setkdeconfig kwinrc "Desktops" Number 16
+setkdeconfig kwinrc "Desktops" Rows 4
+
+
+# ------------------------ Keyboard layout ------------------------
+message "Configuring keyboard layout"
+# US and Bulgarian phonetic. Switch with Alt+Shift
+setkdeconfig kxkbrc "Layout" Use true
+setkdeconfig kxkbrc "Layout" LayoutList "us,bg"
+setkdeconfig kxkbrc "Layout" VariantList ",phonetic"
+setkdeconfig kxkbrc "Layout" DisplayNames "US,BG"
+setkdeconfig kxkbrc "Layout" ResetOldOptions true
+setkdeconfig kxkbrc "Layout" Options "terminate:ctrl_alt_bksp,grp:alt_shift_toggle"
+
+
+# ------------------------ Touchpad ------------------------
+message "Configuring touchpad"
+# Specific to the XPS 15 9530 touchpad (<vendor-id>/<product-id>/<name>). Ignored on other machines
+setkdeconfig kcminputrc "Libinput/1267/12970/VEN_04F3:00 04F3:32AA Touchpad" PointerAcceleration 0.100
+
+
+# ------------------------ Power management ------------------------
+message "Configuring power management"
+setkdeconfig powerdevilrc "AC/Display" DimDisplayIdleTimeoutSec 600
+setkdeconfig powerdevilrc "AC/Display" TurnOffDisplayIdleTimeoutSec 1800
+setkdeconfig powerdevilrc "AC/Display" UseProfileSpecificDisplayBrightness true
+setkdeconfig powerdevilrc "AC/Display" DisplayBrightness 5
+setkdeconfig powerdevilrc "AC/Keyboard" UseProfileSpecificKeyboardBrightness true
+setkdeconfig powerdevilrc "AC/SuspendAndShutdown" AutoSuspendAction 0  # Never suspend when idle
+setkdeconfig powerdevilrc "AC/SuspendAndShutdown" InhibitLidActionWhenExternalMonitorPresent false
+setkdeconfig powerdevilrc "Battery/Display" UseProfileSpecificDisplayBrightness true
+setkdeconfig powerdevilrc "Battery/Display" DisplayBrightness 5
+setkdeconfig powerdevilrc "Battery/SuspendAndShutdown" AutoSuspendIdleTimeoutSec 480
+setkdeconfig powerdevilrc "Battery/SuspendAndShutdown" InhibitLidActionWhenExternalMonitorPresent false
+setkdeconfig powerdevilrc "LowBattery/Display" DisplayBrightness 3
+setkdeconfig powerdevilrc "LowBattery/SuspendAndShutdown" InhibitLidActionWhenExternalMonitorPresent false
+setkdeconfig powerdevilrc "BatteryManagement" BatteryLowLevel 15
+setkdeconfig powerdevilrc "BatteryManagement" BatteryCriticalLevel 15
+setkdeconfig powerdevilrc "BatteryManagement" BatteryCriticalAction 1
+
+
+# ------------------------ Lock screen ------------------------
+message "Configuring lock screen"
+setkdeconfig kscreenlockerrc "Daemon" Timeout 30  # Minutes
+# The image is not in this repo
+LOCK_IMAGE="$HOME/Pictures/lock-2.jpg"
+if [ -f "$LOCK_IMAGE" ]; then
+  setkdeconfig kscreenlockerrc "Greeter/Wallpaper/org.kde.image/General" Image "$LOCK_IMAGE"
+  setkdeconfig kscreenlockerrc "Greeter/Wallpaper/org.kde.image/General" PreviewImage "$LOCK_IMAGE"
+else
+  echo "[WARNING]: $LOCK_IMAGE does not exist. Using the default lock screen image"
+fi
 
 
 # ------------------------ Keyboard shortcuts ------------------------
@@ -100,7 +171,7 @@ setglobalshortcut plasmashell "toggle do not disturb" "Meta+N" "none" "Toggle do
 
 # On Wayland, shortcuts are handled by KWin itself, which only reads the file on startup
 if pgrep -x kwin_wayland > /dev/null; then
-  message "$(printf "$(make_yellow "Plasma is running. Log out and back in to apply the shortcuts. Don't edit shortcuts in System Settings before that, or the changes might be overwritten")")"
+  message "$(printf "$(make_yellow "Plasma is running. Log out and back in to apply all settings. Don't edit shortcuts in System Settings before that, or the changes might be overwritten")")"
 fi
 
 
