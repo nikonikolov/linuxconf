@@ -77,7 +77,7 @@ ln -s $NVIDIADIR/nvidia-xconfig-${DRIVER_VERSION}.tar.bz2 $SLACKBUILDS_ROOT/syst
 # # Compile nvidia-kernel and nvidia-driver
 cd $SLACKBUILDS_ROOT/system/nvidia-kernel
 chmod +x ./nvidia-kernel.SlackBuild
-sudo VERSION=$DRIVER_VERSION KERNEL=$KERNEL OPEN=yes ./nvidia-kernel.SlackBuild
+sudo VERSION=$DRIVER_VERSION KERNEL=$KERNEL OPEN=yes DRM=no ./nvidia-kernel.SlackBuild
 cd -
 cd $SLACKBUILDS_ROOT/system/nvidia-driver
 chmod +x ./nvidia-driver.SlackBuild
@@ -86,10 +86,10 @@ cd -
 
 # Move the new packages to pkg64 dir
 mkdir -p $SLACKBUILDS_ROOT/pkg64/kernel-$KERNEL/
-sudo mv /tmp/nvidia-kernel-open-${DRIVER_VERSION}_$KERNEL-x86_64-1_SBo.tgz $SLACKBUILDS_ROOT/pkg64/kernel-$KERNEL/
+sudo mv /tmp/nvidia-kernel-${DRIVER_VERSION}_$KERNEL-x86_64-1_SBo.tgz $SLACKBUILDS_ROOT/pkg64/kernel-$KERNEL/
 sudo mv /tmp/nvidia-driver-${DRIVER_VERSION}-x86_64-1_SBo.tgz $SLACKBUILDS_ROOT/pkg64/kernel-$KERNEL/
 
 echo "SUCCESS"
 echo "You now need to install the pacakges manually"
-echo "$SLACKBUILDS_ROOT/pkg64/kernel-$KERNEL/nvidia-kernel-open-${DRIVER_VERSION}_$KERNEL-x86_64-1_SBo.tgz"
+echo "$SLACKBUILDS_ROOT/pkg64/kernel-$KERNEL/nvidia-kernel-${DRIVER_VERSION}_$KERNEL-x86_64-1_SBo.tgz"
 echo "$SLACKBUILDS_ROOT/pkg64/kernel-$KERNEL/nvidia-driver-${DRIVER_VERSION}-x86_64-1_SBo.tgz"
