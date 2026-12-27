@@ -1,0 +1,7 @@
+# Enable runtime power management for all PCI devices, so that idle ones (USB controller, card reader, unused
+# ports...) can be suspended. The kernel default for most of them is "on", which keeps them powered forever.
+# Destination: /etc/udev/rules.d/80-pci-pm.rules
+#
+# Check: cat /sys/bus/pci/devices/*/power/control   # Expected: auto for every device
+
+ACTION=="add", SUBSYSTEM=="pci", TEST=="power/control", ATTR{power/control}="auto"

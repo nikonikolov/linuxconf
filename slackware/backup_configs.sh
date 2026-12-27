@@ -178,6 +178,10 @@ safecp /etc/modprobe.d/nvidia-pm.conf $SYSTEM_BACKUP_DIR
 safecp /etc/modprobe.d/nvidia-blacklist.conf $SYSTEM_BACKUP_DIR
 safecp /etc/udev/rules.d/80-nvidia-pm.rules $SYSTEM_BACKUP_DIR
 
+# Audio power saving and PCI runtime power management
+safecp /etc/modprobe.d/snd-hda-intel.conf $SYSTEM_BACKUP_DIR
+safecp /etc/udev/rules.d/80-pci-pm.rules $SYSTEM_BACKUP_DIR
+
 # Current behavior for PSR
 sudo cat /sys/kernel/debug/dri/0/i915_edp_psr_status > $SYSTEM_BACKUP_DIR/i915_edp_psr_status
 sudo cat /sys/kernel/debug/dri/0/i915_dmc_info > $SYSTEM_BACKUP_DIR/i915_dmc_info

@@ -7,10 +7,21 @@
 # make an /etc/rc.d/rc.local_shutdown script and put those
 # commands in there.
 
-# Create missing nvidia device nodes after reboot
-#/usr/bin/nvidia-modprobe -c 0 -u
+# Allow CPU to enter power-saving mode when nothing is happening
+# Otherwise kernel sets it to stuck in performance mode all the time
+# This has a very big impact on power performance
+for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+    echo powersave > "$f"
+done
+for f in /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do
+    echo balance_power > "$f"
+done
 
-# Start docker daemon
+# NOTE: This is now obsolete and interferes with nvidia power management
+# Create missing nvidia device nodes after reboot
+# [ -x /usr/bin/nvidia-modprobe ] && /usr/bin/nvidia-modprobe -c 0 -u
+
+# Start docker
 [ -x /etc/rc.d/rc.docker ] && /etc/rc.d/rc.docker start
 
 # Start avahidaemon
@@ -20,7 +31,4 @@
 # [ -x /etc/rc.d/rc.avahidnsconfd ] && /etc/rc.d/rc.avahidnsconfd start
 
 # Start plexmediaserver
-[ -x /etc/rc.d/rc.plexmediaserver ] && /etc/rc.d/rc.plexmediaserver start
-
-# Start docker
-[ -x /etc/rc.d/rc.docker ] && /etc/rc.d/rc.docker start
+# [ -x /etc/rc.d/rc.plexmediaserver ] && /etc/rc.d/rc.plexmediaserver start

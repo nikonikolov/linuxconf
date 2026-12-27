@@ -236,42 +236,69 @@ fi
 # cat /sys/devices/system/cpu/intel_pstate/status  # Expected: active
 # cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver  # Expected: intel_pstate
 
-# ------------------------ PCIe AND NVIDIA POWER SAVING ------------------------
+# ------------------------ HARDWARE-SPECIFIC POWER SAVING ------------------------
 
-# Specific to this hardware: forcing PCIe power saving can cause lockups on machines which don't support it properly, and
-# the nvidia settings require a GPU with runtime D3 support
-if [ "$HARDWARE_ID" == "xps-15-9530" ]; then
-  message "Configuring PCIe power saving kernel boot parameters in grub"
-  # Don't add these to /etc/default/grub - they would be lost when the file is replaced on a grub upgrade
+message "Configuring hardware-specific power saving"
+
+# These settings depend on what the hardware supports, e.g. forcing PCIe power saving can cause lockups on machines
+# which don't support it properly. Each one is applied only if its config file exists in the directory of THIS
+# hardware. They are never taken from the main hardware as a fallback. See "Power
+# saving" in README.md
+POWER_CONFIG_DIR="$DIRPATH/configs/$HARDWARE_ID"
+
+# PCIe power saving kernel boot parameters
+# Don't add these to /etc/default/grub - they would be lost when the file is replaced on a grub upgrade
+if [ -f "$POWER_CONFIG_DIR/grub-pcie-aspm.cfg" ]; then
   sudo mkdir -p /etc/default/grub.d
-  sudo cp $SLACK_HARDWARE_BACKUP_DIR/grub-pcie-aspm.cfg /etc/default/grub.d/pcie-aspm.cfg
+  sudo cp "$POWER_CONFIG_DIR/grub-pcie-aspm.cfg" /etc/default/grub.d/pcie-aspm.cfg
   sudo grub-mkconfig -o /boot/grub/grub.cfg
-  if sudo grep -q "pcie_aspm=force pcie_aspm.policy=powersupersave" /boot/grub/grub.cfg; then
-    message "PCIe power saving kernel boot parameters configured. SUCCESS"
+  # The policy differs between machines, so take the expected parameters from the config file
+  PCIE_PARAMS=$(grep -o 'pcie_aspm=force pcie_aspm.policy=[a-z]*' "$POWER_CONFIG_DIR/grub-pcie-aspm.cfg" | head -n 1)
+  if [ -n "$PCIE_PARAMS" ] && sudo grep -q "$PCIE_PARAMS" /boot/grub/grub.cfg; then
+    message "PCIe power saving kernel boot parameters configured ($PCIE_PARAMS). SUCCESS"
   else
     message "$(printf "$(make_red "PCIe power saving kernel boot parameters missing from /boot/grub/grub.cfg. Fix manually")")"
   fi
-
-  message "Configuring nvidia power saving"
-  # Turn the GPU off when idle and allow it to sleep during suspend
-  sudo cp $SLACK_HARDWARE_BACKUP_DIR/nvidia-pm.conf /etc/modprobe.d/nvidia-pm.conf
-  # Don't load the driver on boot. It is loaded on demand, e.g. by CUDA
-  sudo cp $SLACK_HARDWARE_BACKUP_DIR/nvidia-blacklist.conf /etc/modprobe.d/nvidia-blacklist.conf
-  # Enable PCI runtime power management for the GPU
-  sudo cp $SLACK_HARDWARE_BACKUP_DIR/80-nvidia-pm.rules /etc/udev/rules.d/80-nvidia-pm.rules
 else
-  message "Skipping PCIe and nvidia power saving: not configured for $HARDWARE_ID"
+  message "Skipping PCIe power saving: not configured for $HARDWARE_ID"
+fi
+
+# nvidia: don't load the driver on boot. It is loaded on demand, e.g. by CUDA
+[ -f "$POWER_CONFIG_DIR/nvidia-blacklist.conf" ] && sudo cp "$POWER_CONFIG_DIR/nvidia-blacklist.conf" /etc/modprobe.d/nvidia-blacklist.conf
+# nvidia: enable PCI runtime power management for the GPU, so that it is powered off when no driver uses it
+[ -f "$POWER_CONFIG_DIR/80-nvidia-pm.rules" ] && sudo cp "$POWER_CONFIG_DIR/80-nvidia-pm.rules" /etc/udev/rules.d/80-nvidia-pm.rules
+# nvidia: turn the GPU off when idle while the driver is loaded and allow it to sleep during suspend. Requires a GPU
+# with runtime D3 support
+[ -f "$POWER_CONFIG_DIR/nvidia-pm.conf" ] && sudo cp "$POWER_CONFIG_DIR/nvidia-pm.conf" /etc/modprobe.d/nvidia-pm.conf
+
+# Power down the audio codec when nothing is playing
+[ -f "$POWER_CONFIG_DIR/snd-hda-intel.conf" ] && sudo cp "$POWER_CONFIG_DIR/snd-hda-intel.conf" /etc/modprobe.d/snd-hda-intel.conf
+
+# Let idle PCI devices suspend
+[ -f "$POWER_CONFIG_DIR/80-pci-pm.rules" ] && sudo cp "$POWER_CONFIG_DIR/80-pci-pm.rules" /etc/udev/rules.d/80-pci-pm.rules
+
+# Dell thermal mode (fan curve and power limits). The firmware remembers it across reboots
+if [ -f "$POWER_CONFIG_DIR/platform_profile" ] && [ -e /sys/firmware/acpi/platform_profile ]; then
+  cat "$POWER_CONFIG_DIR/platform_profile" | sudo tee /sys/firmware/acpi/platform_profile > /dev/null
 fi
 
 # ------------------------ PSR POWER SAVING ------------------------
 
-message "Configuring PSR power saving via /etc/modprobe.d/i915.conf"
-sudo cp $SLACK_HARDWARE_BACKUP_DIR/i915.conf /etc/modprobe.d/i915.conf
+if [ -f $SLACK_HARDWARE_BACKUP_DIR/i915.conf ]; then
+  message "Configuring PSR power saving via /etc/modprobe.d/i915.conf"
+  sudo cp $SLACK_HARDWARE_BACKUP_DIR/i915.conf /etc/modprobe.d/i915.conf
+else
+  message "Skipping PSR power saving: not configured for $HARDWARE_ID"
+fi
 
 # ------------------------ WI-FI POWER SAVING ------------------------
 
-message "Configuring Wi-Fi power saving via /etc/modprobe.d/iwlwifi.conf"
-sudo cp $SLACK_HARDWARE_BACKUP_DIR/iwlwifi.conf /etc/modprobe.d/iwlwifi.conf
+if [ -f $SLACK_HARDWARE_BACKUP_DIR/iwlwifi.conf ]; then
+  message "Configuring Wi-Fi power saving via /etc/modprobe.d/iwlwifi.conf"
+  sudo cp $SLACK_HARDWARE_BACKUP_DIR/iwlwifi.conf /etc/modprobe.d/iwlwifi.conf
+else
+  message "Skipping Wi-Fi power saving: not configured for $HARDWARE_ID"
+fi
 
 
 # ===============================================

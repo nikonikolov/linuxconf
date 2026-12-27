@@ -37,6 +37,9 @@ These are steps that either couldn't be automated or the process is very brittle
     DRIVER_VERSION=<version> ./slackware/update_nvidia_version.sh
     ```
 
+   The GPU is kept powered off while idle. See
+   [NVIDIA power management](slackware/README.md#nvidia-power-management) for the setup and how to verify it
+
 ### Install additional pacakges
 
 - To install `CUDA`, use your repo and follow the instructions
